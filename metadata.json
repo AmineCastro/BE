@@ -1,0 +1,5 @@
+{
+  "name": "Silvaplan Maroc Cloud",
+  "description": "Système de gestion forestière connecté à Supabase pour le suivi en temps réel des affectations de plants.",
+  "requestFramePermissions": []
+}
