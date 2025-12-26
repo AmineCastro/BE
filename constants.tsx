@@ -11,3 +11,16 @@ export const DRAENF_LIST = [
   'Rif',
   'Atlas Saharien'
 ];
+
+export const REGIONS_ADMIN_LIST = [
+  'Béni Mellal-Khénifra',
+  'Drâa-Tafilalet',
+  'Fès-Meknès',
+  'Grand Casablanca-Settat',
+  'Guelmim-Oued Noun',
+  'Marrakech-Safi',
+  'Oriental',
+  'Rabat-Salé-Kénitra',
+  'Souss-Massa',
+  'Tanger-Tetouan-Al Hoceima'
+];

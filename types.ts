@@ -31,4 +31,4 @@ export interface StockPrevisionnel {
   quantiteInitiale: number;
 }
 
-export type ViewType = 'dashboard' | 'table' | 'enlevements' | 'pepinieres';
+export type ViewType = 'dashboard' | 'table' | 'enlevements' | 'pepinieres' | 'pivot';

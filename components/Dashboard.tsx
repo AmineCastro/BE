@@ -1,9 +1,14 @@
 
 import React from 'react';
 import { AllocationRecord, ProgramGroup } from '../types';
-import StatsOverview from './StatsOverview';
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell, PieChart, Pie } from 'recharts';
-import { TrendingUp } from 'lucide-react';
+import { 
+  TreePine, 
+  Target, 
+  Layers,
+  LayoutGrid,
+  Maximize2,
+  Database
+} from 'lucide-react';
 
 interface DashboardProps {
   data: AllocationRecord[];
@@ -11,95 +16,63 @@ interface DashboardProps {
 }
 
 const Dashboard: React.FC<DashboardProps> = ({ data, activeGroup }) => {
-  const draenfMap: Record<string, number> = {};
-  data.forEach(item => {
-    draenfMap[item.draenf] = (draenfMap[item.draenf] || 0) + item.nombreAjuste;
-  });
-  const draenfChartData = Object.entries(draenfMap).map(([name, value]) => ({ name, value }));
-
-  const essenceMap: Record<string, number> = {};
-  data.forEach(item => {
-    essenceMap[item.essenceModifiee] = (essenceMap[item.essenceModifiee] || 0) + item.nombreAjuste;
-  });
-  const essenceChartData = Object.entries(essenceMap).map(([name, value]) => ({ name, value }));
-
-  const COLORS = ['#0f172a', '#334155', '#475569', '#64748b', '#94a3b8', '#cbd5e1'];
-
-  const isEmpty = data.length === 0;
+  // Calculs simplifiés
+  const totalPrevu = data.reduce((acc, curr) => acc + curr.nombreAjuste, 0);
+  const totalReel = data.reduce((acc, curr) => acc + curr.nombrePlantsReel, 0);
+  const tauxExecution = totalPrevu > 0 ? (totalReel / totalPrevu) * 100 : 0;
 
   return (
-    <div className="space-y-12">
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-        <div>
-          <h2 className="text-4xl font-black text-slate-900 tracking-tighter uppercase italic">
-            {activeGroup === 'regulier' ? 'Performance Régulière' : 'Suivi Subventions'}
+    <div className="flex flex-col items-center justify-center min-h-[75vh] animate-in fade-in duration-1000">
+      
+      {/* Container Central Zen */}
+      <div className="max-w-3xl w-full text-center space-y-12">
+        
+        {/* Header Minimaliste */}
+        <div className="space-y-4">
+          <div className="inline-flex items-center gap-3 px-4 py-2 bg-slate-50 border border-slate-100 rounded-full text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">
+            <Database size={12} />
+            Système Silvaplan • {activeGroup}
+          </div>
+          <h2 className="text-6xl font-black text-slate-900 tracking-tighter uppercase italic leading-none">
+            Tableau <span className="text-slate-200">Vide</span>
           </h2>
-          <p className="text-slate-400 font-medium text-lg mt-2">Vue consolidée basée sur les nouveaux paramètres de péréquation.</p>
+          <p className="text-slate-400 font-medium text-lg italic max-w-lg mx-auto">
+            La console d'analyse est prête. En attente d'agrégation de données ou de sélection de paramètres spécifiques.
+          </p>
         </div>
+
+        {/* Grille de KPIs Ultra-Clean */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-1 px-4">
+          <div className="p-10 border-r border-slate-100">
+            <p className="text-[10px] font-black text-slate-300 uppercase tracking-widest mb-2">Plants Affectés</p>
+            <h3 className="text-3xl font-black text-slate-900 tabular-nums">{totalPrevu.toLocaleString()}</h3>
+          </div>
+          <div className="p-10 border-r border-slate-100">
+            <p className="text-[10px] font-black text-slate-300 uppercase tracking-widest mb-2">Réalisation</p>
+            <h3 className="text-3xl font-black text-slate-900 tabular-nums">{totalReel.toLocaleString()}</h3>
+          </div>
+          <div className="p-10">
+            <p className="text-[10px] font-black text-slate-300 uppercase tracking-widest mb-2">Exécution</p>
+            <h3 className="text-3xl font-black text-emerald-500 tabular-nums">{tauxExecution.toFixed(1)}%</h3>
+          </div>
+        </div>
+
+        {/* Bouton d'Action Minimaliste */}
+        <div className="pt-8">
+           <div className="flex flex-col items-center gap-4">
+              <div className="w-16 h-16 rounded-full border border-slate-100 flex items-center justify-center text-slate-200 animate-pulse">
+                 <Maximize2 size={24} />
+              </div>
+              <span className="text-[11px] font-black text-slate-300 uppercase tracking-[0.3em]">Prêt pour l'importation</span>
+           </div>
+        </div>
+
       </div>
 
-      <StatsOverview data={data} />
-
-      {isEmpty ? (
-        <div className="bg-white border-2 border-dashed border-slate-200 rounded-[2rem] p-20 text-center">
-           <div className="w-20 h-20 bg-slate-50 rounded-full flex items-center justify-center mx-auto mb-8 text-slate-300">
-             <TrendingUp size={40} />
-           </div>
-           <h3 className="text-2xl font-black text-slate-900 mb-2 uppercase tracking-tight">Aucun plant affecté</h3>
-           <p className="text-slate-500 max-w-sm mx-auto font-medium">
-             Les indicateurs s'activeront après connexion à la base de données de production.
-           </p>
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
-          <div className="bg-white p-8 rounded-[2rem] border border-slate-100 shadow-sm">
-            <h3 className="text-sm font-black text-slate-400 uppercase tracking-widest mb-10">Volume par Région (DRAENF)</h3>
-            <div className="h-80 w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={draenfChartData} margin={{ top: 0, right: 0, left: -20, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false} />
-                  <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: '#94a3b8', fontWeight: 700 }} />
-                  <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: '#94a3b8', fontWeight: 700 }} />
-                  <Tooltip 
-                    contentStyle={{ backgroundColor: '#fff', borderRadius: '12px', border: '1px solid #f1f5f9', boxShadow: '0 20px 25px -5px rgb(0 0 0 / 0.1)' }}
-                    cursor={{ fill: '#f8fafc' }}
-                  />
-                  <Bar dataKey="value" barSize={40} radius={[6, 6, 0, 0]}>
-                    {draenfChartData.map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                    ))}
-                  </Bar>
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
-          </div>
-
-          <div className="bg-white p-8 rounded-[2rem] border border-slate-100 shadow-sm">
-            <h3 className="text-sm font-black text-slate-400 uppercase tracking-widest mb-10">Mix des Essences</h3>
-            <div className="h-80 w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                  <Pie
-                    data={essenceChartData}
-                    cx="50%"
-                    cy="50%"
-                    innerRadius={70}
-                    outerRadius={110}
-                    paddingAngle={8}
-                    dataKey="value"
-                    stroke="none"
-                  >
-                    {essenceChartData.map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                    ))}
-                  </Pie>
-                  <Tooltip />
-                </PieChart>
-              </ResponsiveContainer>
-            </div>
-          </div>
-        </div>
-      )}
+      {/* Décoration de fond très subtile */}
+      <div className="fixed bottom-0 right-0 p-12 opacity-[0.02] pointer-events-none">
+         <TreePine size={400} />
+      </div>
     </div>
   );
 };

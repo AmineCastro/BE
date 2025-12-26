@@ -1,5 +1,5 @@
 
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useState, useEffect } from 'react';
 import { AllocationRecord } from '../types';
 import { Warehouse, ArrowUpRight, Clock, MapPin, Inbox, Filter, RotateCcw } from 'lucide-react';
 import MultiSelect from './MultiSelect';
@@ -29,13 +29,30 @@ const PepinieresStatus: React.FC<PepinieresStatusProps> = ({ data }) => {
   });
 
   const filterOptions = useMemo(() => {
+    const draenfOptions = Array.from(new Set(data.map(d => d.draenf).filter(Boolean))).sort();
+    
+    const dataForDpanef = filters.draenf.length > 0
+      ? data.filter(d => filters.draenf.includes(d.draenf))
+      : data;
+
     return {
-      draenf: Array.from(new Set(data.map(d => d.draenf).filter(Boolean))).sort(),
-      dpanef: Array.from(new Set(data.map(d => d.dpanef).filter(Boolean))).sort(),
+      draenf: draenfOptions,
+      dpanef: Array.from(new Set(dataForDpanef.map(d => d.dpanef).filter(Boolean))).sort(),
       essence: Array.from(new Set(data.map(d => d.essenceModifiee).filter(Boolean))).sort(),
       marche: Array.from(new Set(data.map(d => d.marchePlantation).filter(Boolean))).sort(),
     };
-  }, [data]);
+  }, [data, filters.draenf]);
+
+  // Nettoyage automatique des DPANEF orphelines
+  useEffect(() => {
+    if (filters.dpanef.length > 0) {
+      const validDpanefs = new Set(filterOptions.dpanef);
+      const cleaned = filters.dpanef.filter(d => validDpanefs.has(d));
+      if (cleaned.length !== filters.dpanef.length) {
+        setFilters(prev => ({ ...prev, dpanef: cleaned }));
+      }
+    }
+  }, [filters.draenf, filterOptions.dpanef]);
 
   const filteredRawData = data.filter(item => {
     const matchesDraenf = filters.draenf.length === 0 || filters.draenf.includes(item.draenf);
@@ -97,7 +114,7 @@ const PepinieresStatus: React.FC<PepinieresStatusProps> = ({ data }) => {
           <div className="bg-amber-500 text-white px-8 py-4 rounded-[2rem] shadow-xl shadow-amber-200 flex items-center gap-4">
             <Clock size={24} className="animate-pulse" />
             <div className="text-right">
-              <p className="text-[9px] font-black uppercase tracking-[0.2em] opacity-80">Stock Global Réservé</p>
+              <p className="text-[9px] font-black uppercase tracking-[0.2em] opacity-80">Stock Global Courant</p>
               <p className="text-2xl font-black leading-none">{totalGlobalReserve.toLocaleString()}</p>
             </div>
           </div>
@@ -108,7 +125,13 @@ const PepinieresStatus: React.FC<PepinieresStatusProps> = ({ data }) => {
         <div className="bg-white p-8 rounded-[2.5rem] border border-slate-200 shadow-xl space-y-6 animate-in slide-in-from-top-2 duration-200">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             <MultiSelect label="Régions (DRANEF)" options={filterOptions.draenf} selected={filters.draenf} onChange={v => setFilters({...filters, draenf: v})} />
-            <MultiSelect label="Provinces (DPANEF)" options={filterOptions.dpanef} selected={filters.dpanef} onChange={v => setFilters({...filters, dpanef: v})} />
+            <MultiSelect 
+              label="Provinces (DPANEF)" 
+              options={filterOptions.dpanef} 
+              selected={filters.dpanef} 
+              onChange={v => setFilters({...filters, dpanef: v})} 
+              placeholder={filters.draenf.length > 0 ? "Filtré" : "Tous"}
+            />
             <MultiSelect label="Marché Plantation" options={filterOptions.marche} selected={filters.marche} onChange={v => setFilters({...filters, marche: v})} />
             <div className="flex items-end gap-2">
               <MultiSelect label="Essences" options={filterOptions.essence} selected={filters.essence} onChange={v => setFilters({...filters, essence: v})} />
@@ -148,13 +171,13 @@ const PepinieresStatus: React.FC<PepinieresStatusProps> = ({ data }) => {
                 <div className="space-y-4">
                   <div className="bg-slate-900 text-white p-6 rounded-3xl relative overflow-hidden">
                     <div className="absolute top-0 right-0 p-4 opacity-10"><Inbox size={48} /></div>
-                    <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-1">Stock Réservé (En attente)</p>
+                    <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-1">Stock Courant</p>
                     <p className="text-3xl font-black tabular-nums tracking-tighter text-amber-400">{p.totalReserve.toLocaleString()}</p>
                     <p className="text-[9px] text-slate-500 font-bold uppercase mt-1">Plants bloqués en pépinière</p>
                   </div>
                   <div className="grid grid-cols-2 gap-4">
                     <div className="bg-slate-50 p-4 rounded-2xl border border-slate-100">
-                      <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1">Capacité SSP</p>
+                      <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1">Stock Initial</p>
                       <p className="text-sm font-black text-slate-900 tabular-nums">{p.totalPrevu.toLocaleString()}</p>
                     </div>
                     <div className="bg-slate-50 p-4 rounded-2xl border border-slate-100">
